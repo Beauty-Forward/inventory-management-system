@@ -81,7 +81,7 @@ export class DashboardPageComponent implements OnInit {
     this.error.set(null);
     try {
       const [inventory, expiring, recent, batches] = await Promise.all([
-        this.productService.listInStock({ limit: 500 }),
+        this.productService.listAllInStock(),
         this.productService.listExpiringSoon(30),
         this.donationService.listRecent(5),
         this.batchService.listAll(),
@@ -90,7 +90,8 @@ export class DashboardPageComponent implements OnInit {
       const weekAgo = new Date();
       weekAgo.setDate(weekAgo.getDate() - 7);
 
-      this.inStockCount.set(inventory.length);
+      // Units on hand (sum of quantities), not the number of product rows.
+      this.inStockCount.set(inventory.reduce((sum, p) => sum + (p.quantity ?? 0), 0));
       this.expiringSoonCount.set(expiring.length);
       this.recentDonations.set(recent.slice(0, 4));
 

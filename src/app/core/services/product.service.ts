@@ -40,6 +40,20 @@ export class ProductService {
     return data.products;
   }
 
+  // Every IN_STOCK row, fetched page by page. `listInStock` is capped by its
+  // `limit`, so anything that needs a true total (dashboard / inventory
+  // "on hand") must use this — a single capped call silently stops counting
+  // at the page size.
+  async listAllInStock(pageSize = 500): Promise<InventoryRow[]> {
+    const all: InventoryRow[] = [];
+    for (let offset = 0; ; offset += pageSize) {
+      const page = await this.listInStock({ limit: pageSize, offset });
+      all.push(...page);
+      if (page.length < pageSize) break;
+    }
+    return all;
+  }
+
   async get(id: string): Promise<ProductDetail | null> {
     const data = await this.firebase.read(
       getProductRef(this.firebase.dataConnect, { id }),

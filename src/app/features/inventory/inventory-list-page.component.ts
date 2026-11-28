@@ -185,7 +185,10 @@ export class InventoryListPageComponent implements OnInit {
     return shown.length > 0 && shown.every((p) => sel.has(p.id));
   });
 
-  readonly totalCount = computed(() => this.products().length);
+  // Units on hand — matches the dashboard tile (sum of quantities).
+  readonly totalCount = computed(() =>
+    this.products().reduce((sum, p) => sum + (p.quantity ?? 0), 0),
+  );
   readonly totalValue = computed(() => formatUsd(retailValue(this.products()).total));
   readonly expiringCount = computed(() => this.products().filter((p) => this.isExpiring(p)).length);
 
@@ -197,7 +200,7 @@ export class InventoryListPageComponent implements OnInit {
     this.loading.set(true);
     this.error.set(null);
     try {
-      const rows = await this.productService.listInStock({ limit: 500 });
+      const rows = await this.productService.listAllInStock();
       this.products.set(rows);
       // Drop selections for products that have since left stock.
       const live = new Set(rows.map((p) => p.id));
